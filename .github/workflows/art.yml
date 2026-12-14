@@ -1,0 +1,41 @@
+name: Cute Hearts Art
+on:
+  workflow_dispatch:
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw Hearts
+        run: |
+          git config user.name "Gmo4Nf"
+          git config user.email "Gmo4Nf@https://github.com"
+          python3 -c '
+          import datetime, subprocess
+          art = [
+            "00000000000000000000",
+            "01101100000001101100",
+            "13313310000013313310",
+            "13333310000013333310",
+            "01333100000001333100",
+            "00131000000000131000",
+            "00010000000000010000"
+          ]
+          today = datetime.date.today()
+          days_since_sunday = (today.weekday() + 1) % 7
+          this_sunday = today - datetime.timedelta(days=days_since_sunday)
+          start_sunday = this_sunday - datetime.timedelta(weeks=18)
+          for col in range(len(art[0])):
+              for row in range(7):
+                  level = int(art[row][col])
+                  if level > 0:
+                      d = start_sunday + datetime.timedelta(weeks=col, days=row)
+                      if d <= today:
+                          dt_str = f"{d.isoformat()}T12:00:00"
+                          for _ in range(level * 3):
+                              subprocess.run(["git", "commit", "--allow-empty", "-m", "heart", "--date", dt_str], env={"GIT_AUTHOR_DATE": dt_str, "GIT_COMMITTER_DATE": dt_str, "PATH": "/usr/bin:/bin"}, check=True)
+          '
+          git push
